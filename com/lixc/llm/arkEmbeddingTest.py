@@ -1,6 +1,7 @@
 import os
 from volcenginesdkarkruntime import Ark
-
+from dotenv import load_dotenv
+load_dotenv()
 client = Ark(
     api_key=os.getenv("ARK_API_KEY")
 )
