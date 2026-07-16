@@ -1,0 +1,46 @@
+one api  通过标准的OPENAPI 格式访问所有的大模型，开箱即用
+
+
+原因是这样的：
+    使用向量模型目前免费使用的我只有 火山引擎 字节的模型，但是字节的模型 在做向量化的时候，跟标准的OPEN API格式不太一样，火山引擎的格式：
+  ```
+   {
+            "type":"text",
+            "text":"天很蓝，海很深",
+        },
+        {
+            "type":"image_url",
+            "image_url":{
+                "url": "https://ark-project.tos-cn-beijing.volces.com/images/view.jpeg"
+            }
+        }
+  ```
+
+ 所以 我是不是可以通过one api 代理一下火山引擎的向量模型，然后通过标准OPEN API的方式调用呢？
+
+ 可以使用one api代理火山引擎的向量模型，但是根本问题不在这，根本原因是因为one API的`v1/embeddings` 无法代理到 火山引擎的多模态模型
+
+
+
+ 所以，现在的问题是没有一个可用的免费的文本向量模型。
+
+百炼大模型平台中有一个带有免费的模型 qwen3.7-text-embedding
+
+ 使用docker desktop  启动one-api
+
+
+ docker run -d --name one-api --restart always -p 3000:3000 -e TZ=Asia/Shanghai -v E:\data\one_api_data:/data justsong/one-api
+
+ 启动之后 访问：http://localhost:3000
+
+ 点击右上角登录 输入 root/123456  登录进入系统，修改用户密码
+
+
+curl http://localhost:3000/v1/embeddings \
+-H "Authorization: Bearer sk-qxtMwBoHOJMdkmtb8900214a26A440D0B547A1Af8a2c0558" \
+-H "Content-Type: application/json" \
+-d '{
+  "model": "ark_lixc",
+  "input": ["天很蓝，海很深"]
+}'
+

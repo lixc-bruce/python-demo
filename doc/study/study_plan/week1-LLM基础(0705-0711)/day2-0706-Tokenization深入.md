@@ -19,9 +19,9 @@
 
 计算机无法直接理解文本，必须转换成数字。最简单的做法是"一个字一个 ID"或"一个词一个 ID"，但都有问题：
 
-| 方案 | 问题 |
-|------|------|
-| 按字分 | 序列太长，1 个常见词变成多个 token |
+| 方案  | 问题                               |
+| --- | -------------------------------- |
+| 按字分 | 序列太长，1 个常见词变成多个 token            |
 | 按词分 | 词表太大，生僻词是 OOV（Out of Vocabulary） |
 
 **BPE 折中方案**：常见词完整保留，生僻词拆成子词（subword）。
@@ -58,13 +58,14 @@ Step 4: 最高频对 "e"+"r" → 合并为 "er"
 
 ### vocab_size（词表大小）
 
-| 模型 | vocab_size | 说明 |
-|------|-----------|------|
-| GPT-2 | ~50,000 | |
-| GPT-3.5 (p50k_base) | ~50,000 | |
-| GPT-4 (cl100k_base) | ~100,000 | 更大词表 = 更高压缩率 |
-| LLaMA | ~32,000 | SentencePiece tokenizer |
+| 模型                  | vocab_size | 说明                      |
+| ------------------- | ---------- | ----------------------- |
+| GPT-2               | ~50,000    |                         |
+| GPT-3.5 (p50k_base) | ~50,000    |                         |
+| GPT-4 (cl100k_base) | ~100,000   | 更大词表 = 更高压缩率            |
+| LLaMA               | ~32,000    | SentencePiece tokenizer |
 
+词表越大，并且词表的变大 是因为插入了更多多字符词条，token才能覆盖更多的字符，如果只是单纯的单词条扩容，并不会实现如此的效果
 **trade-off**：词表越大 → 每个 token 覆盖更多字符 → 同样文本 token 更少，但 embedding 层参数更大。
 
 ### Special Tokens
@@ -85,6 +86,14 @@ max_length = 10
 文本A (3 tokens): [1, 2, 3] → pad 到 [1, 2, 3, 0, 0, 0, 0, 0, 0, 0]
 文本B (15 tokens): [1,2,3,...,15] → 截断到 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 ```
+
+
+
+### 一个汉字到底对应几个Token？
+
+1. 汉字在模型的词表中， 一个汉字对应一个token
+2. 汉字不在词表中，一个中文汉字会被编码为3个UTF-8字节，会被拆分成3个独立的token
+3. 多个常用汉字组成词语被提前放入词表中，多个汉字组成一个token
 
 ---
 
@@ -108,7 +117,7 @@ test_texts = [
 for text in test_texts:
     t4 = enc_4.encode(text)
     t35 = enc_35.encode(text)
-    lang = "中文" if any('\u4e00' <= c <= '\u9fff' for c in text) else "英文"
+    lang = "中文" if any( <= c <= '\u9fff' for c in text) else "英文"
     print(f"[{lang}] {text}")
     print(f"  GPT-4:   {len(t4):>3} tokens → {[enc_4.decode([t]) for t in t4]}")
     print(f"  GPT-3.5: {len(t35):>3} tokens → {[enc_35.decode([t]) for t in t35]}")

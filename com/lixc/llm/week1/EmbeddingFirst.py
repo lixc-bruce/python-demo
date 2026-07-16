@@ -1,57 +1,48 @@
 import os
+from pathlib import Path
 
-from langchain_classic.agents import initialize_agent
-
+#设置国内镜像源
+os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
+# 2. 关闭Windows软链接冗余警告
+os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 #必须得加，避免联网检查本地文件是否完整导致的网络超时
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["HF_DATASETS_OFFLINE"] = "1"
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 
-
-import numpy as np
 from sentence_transformers import SentenceTransformer
+import numpy as np
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
 
+# ====== 关键：设置中文字体 ======
+plt.rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei']  # Windows 常用中文字体
+plt.rcParams['axes.unicode_minus'] = False  # 解决负号显示问题
 
-def cosine_similarity(text1, text2):
-    return np.dot(text1, text2) / (np.linalg.norm(text1) * np.linalg.norm(text2))
-texts=[
-    "我喜欢编程",
-    "写代码是我的爱好",
-    "今天天气不错"
+texts = [
+    "我喜欢编程", "写代码很有趣", "Python是一门语言",
+    "今天天气好", "下雨了", "晴天适合出去玩",
+    "苹果很好吃", "香蕉是水果", "我喜欢吃水果",
 ]
-
+#加载本地模型数据  会有问题 暂时先不使用这种方式
+# model_path = Path("~/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41").expanduser()
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-query = "Which planet is known as the Red Planet?"
-documents = [
-    "Venus is often called Earth's twin because of its similar size and proximity.",
-    "Mars, known for its reddish appearance, is often referred to as the Red Planet.",
-    "Jupiter, the largest planet in our solar system, has a prominent red spot.",
-    "Saturn, famous for its rings, is sometimes mistaken for the Red Planet.",
-    "我喜欢编程",
-    "写代码是我的爱好",
-    "今天天气不错"
 
-]
 
-query_embeddings = model.encode_query(query)
-document_embeddings = model.encode_document(documents)
-print(query_embeddings.shape, document_embeddings.shape)
-# (768,) (4, 768)
+embeddings = []
 
-# Compute similarities to determine a ranking
-similarities = model.similarity(query_embeddings, document_embeddings)
-print(similarities)
-# embeddings = []
-# for text in texts:
-#     resp = client.embeddings.create(
-#         input=text,
-#         model="ep-20260624220308-q9kxd",
-#     )
-#     embeddings.append(resp.data[0].embedding)
-#
-#
-# for i,t1 in enumerate(texts):
-#     for j ,t2 in enumerate(texts):
-#         similarity = cosine_similarity(t1, t2)
-#         print(f"{t1} vs {t2}: {similarity:.4f}")
-agent = initialize_agent()
+for text in texts:
+    embeddings.append(model.encode(text))
+#降低到二维可视化
+pca = PCA(n_components=2)
+reduced_embeddings = pca.fit_transform(np.array(embeddings))
+
+#绘图
+plt.figure(figsize=(10, 8))
+colors = ['red', 'red', 'red', 'blue', 'blue', 'blue', 'green', 'green', 'green']
+for i,text in enumerate(texts):
+    plt.scatter(reduced_embeddings[i,0], reduced_embeddings[i,1], c=colors[i])
+    plt.annotate(text, xy=(reduced_embeddings[i,0], reduced_embeddings[i,1]))
+plt.title("embedding 空间可视化（PCA将维）")
+plt.savefig("embedding_viz.png")
+print("语义相近的文本在空间中聚集在一起")
