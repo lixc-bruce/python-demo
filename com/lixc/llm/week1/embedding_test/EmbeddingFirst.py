@@ -27,8 +27,8 @@ texts = [
 #加载本地模型数据  会有问题 暂时先不使用这种方式
 # model_path = Path("~/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41").expanduser()
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-
-
+## 可选替换：BAAI/bge-small-zh-v1.5 / BAAI/bge-base-zh-v1.5 / BAAI/bge-m3
+#model = SentenceTransformer("BAAI/bge-base-zh-v1.5")
 embeddings = []
 
 for text in texts:

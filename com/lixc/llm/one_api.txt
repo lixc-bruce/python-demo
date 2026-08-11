@@ -20,11 +20,11 @@ one api  通过标准的OPENAPI 格式访问所有的大模型，开箱即用
 
  可以使用one api代理火山引擎的向量模型，但是根本问题不在这，根本原因是因为one API的`v1/embeddings` 无法代理到 火山引擎的多模态模型
 
-
-
  所以，现在的问题是没有一个可用的免费的文本向量模型。
 
-百炼大模型平台中有一个带有免费的模型 qwen3.7-text-embedding
+百炼大模型平台中有一个带有免费的模型 qwen3.7-text-embedding;
+
+另外可以下载开源的embedding到本地，使用本地模型
 
  使用docker desktop  启动one-api
 
